@@ -12,7 +12,6 @@
 </head>
 
 <body>
-	<!-- Row 1: toolbar -->
 	<div id="toolbar">
 		<h1>The JS Parsons Project</h1>
 		<div id="mode-tabs">
@@ -23,7 +22,6 @@
 		<div id="score-bar"><span id="score-display">Pick a puzzle to start ↑</span></div>
 	</div>
 
-	<!-- Row 2: mode-specific controls -->
 	<div id="controls">
 		<div id="mode-codepen" class="mode-panel active">
 			<input type="text" id="codepen-url" placeholder="https://codepen.io/user/pen/abcXYZ">
@@ -44,28 +42,27 @@
 		</div>
 	</div>
 
-	<!-- Row 3: main workspace -->
 	<div id="workspace">
-		<!-- Left: piece tray -->
-		<div id="piece-holder-container">
-			<div id="piece-holder" class="cardboard cutout dropZone"></div>
+		<!-- Left: editor drop zones -->
+		<div id="left-panel">
+			<div class="editor-col">
+				<label>html</label>
+				<div class="editor-input cardboard popout dropZone" id="html-editor"></div>
+			</div>
+			<div class="editor-col">
+				<label>css</label>
+				<div class="editor-input cardboard popout dropZone" id="css-editor"></div>
+			</div>
+			<div class="editor-col">
+				<label>js</label>
+				<div class="editor-input cardboard popout dropZone" id="js-editor"></div>
+			</div>
 		</div>
 
-		<!-- Right: editors + preview stacked -->
+		<!-- Right: pieces on top, preview below -->
 		<div id="right-panel">
-			<div id="editor-form">
-				<div class="editor-col">
-					<label>html</label>
-					<div class="editor-input cardboard popout dropZone" id="html-editor"></div>
-				</div>
-				<div class="editor-col">
-					<label>css</label>
-					<div class="editor-input cardboard popout dropZone" id="css-editor"></div>
-				</div>
-				<div class="editor-col">
-					<label>js</label>
-					<div class="editor-input cardboard popout dropZone" id="js-editor"></div>
-				</div>
+			<div id="piece-holder-container">
+				<div id="piece-holder" class="cardboard cutout dropZone"></div>
 			</div>
 			<div id="output-container">
 				<button id="piece-answer-swapper">FLIP</button>

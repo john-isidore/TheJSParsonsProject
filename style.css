@@ -106,7 +106,7 @@ h1 {
 /* ── Row 3: Workspace (piece tray left, editors+preview right) ── */
 #workspace {
   display: grid;
-  grid-template-columns: 2fr 3fr;
+  grid-template-columns: 3fr 2fr;
   gap: 6px;
   padding: 4px 10px 10px;
   min-height: 0; /* critical for grid children to shrink */
@@ -132,17 +132,18 @@ h1 {
 }
 /* box-cover moved to #output-container */
 
-/* Right: editors + preview */
-#right-panel {
+/* Left: editors stacked */
+#left-panel {
   display: grid;
-  grid-template-rows: 1fr 1fr;
+  grid-template-rows: 1fr 1fr 1fr;
   gap: 6px;
   min-height: 0;
   overflow: hidden;
 }
-#editor-form {
+/* Right: pieces + preview */
+#right-panel {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
   gap: 6px;
   min-height: 0;
   overflow: hidden;
