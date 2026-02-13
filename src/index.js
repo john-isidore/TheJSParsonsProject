@@ -136,6 +136,27 @@ document.addEventListener('DOMContentLoaded', () => {
     zone.addEventListener('click', (e) => handleZoneTap(zone, e));
   });
 
+  // Mobile view tabs (Build / Preview)
+  document.querySelectorAll('.view-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.view-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      document.body.classList.remove('view-build', 'view-preview');
+      document.body.classList.add(`view-${tab.dataset.view}`);
+      // Refresh preview when switching to it
+      if (tab.dataset.view === 'preview') {
+        updateResultsFrame();
+        // Also update mobile preview frame
+        const getVal = id => Array.from(
+          document.getElementById(id).querySelectorAll('.puzzle-piece')
+        ).map(p => p.dataset.pieceText).join('\n');
+        writeFrame(document.getElementById('mobile-preview-frame'), getVal('html-editor'), getVal('css-editor'), getVal('js-editor'));
+      }
+    });
+  });
+  // Default to build view
+  document.body.classList.add('view-build');
+
   // Click anywhere else to deselect
   document.addEventListener('click', () => {
     if (selectedPiece) {
