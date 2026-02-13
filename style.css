@@ -196,12 +196,13 @@ h1 {
 }
 #piece-answer-swapper {
   position: absolute;
-  top: 6px;
-  left: 6px;
+  bottom: 6px;
+  right: 6px;
   z-index: 3;
-  font-size: 12px;
-  padding: 3px 10px;
-  opacity: 0.8;
+  font-size: 11px;
+  padding: 2px 8px;
+  opacity: 0.5;
+  pointer-events: auto;
 }
 #piece-answer-swapper:hover {
   opacity: 1;
