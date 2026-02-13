@@ -12,58 +12,35 @@
 </head>
 
 <body>
-	<h1>Welcome to The JS Parsons Project</h1>
-
-	<div id="controls">
-		<!-- Tab switcher -->
+	<div id="toolbar">
+		<h1>The JS Parsons Project</h1>
 		<div id="mode-tabs">
 			<button class="mode-tab active" data-mode="codepen">CodePen URL</button>
 			<button class="mode-tab" data-mode="paste">Paste Code</button>
 			<button class="mode-tab" data-mode="demos">Demo Puzzles</button>
 		</div>
+		<button id="piece-answer-swapper">FLIP</button>
+		<div id="score-bar"><span id="score-display">Drop pieces into the editors below ↓</span></div>
+	</div>
 
-		<!-- CodePen URL mode -->
+	<div id="controls">
 		<div id="mode-codepen" class="mode-panel active">
-			<label for="codepen-url">Enter a CodePen URL:</label>
 			<input type="text" id="codepen-url" placeholder="https://codepen.io/user/pen/abcXYZ">
 			<button id="load-pen-button" class="button">Load</button>
 		</div>
-
-		<!-- Paste Code mode -->
 		<div id="mode-paste" class="mode-panel">
 			<div class="paste-areas">
-				<div>
-					<label>HTML</label>
-					<textarea id="paste-html" rows="5" placeholder="Paste HTML here..."></textarea>
-				</div>
-				<div>
-					<label>CSS</label>
-					<textarea id="paste-css" rows="5" placeholder="Paste CSS here..."></textarea>
-				</div>
-				<div>
-					<label>JS</label>
-					<textarea id="paste-js" rows="5" placeholder="Paste JS here..."></textarea>
-				</div>
+				<div><label>HTML</label><textarea id="paste-html" rows="4" placeholder="HTML..."></textarea></div>
+				<div><label>CSS</label><textarea id="paste-css" rows="4" placeholder="CSS..."></textarea></div>
+				<div><label>JS</label><textarea id="paste-js" rows="4" placeholder="JS..."></textarea></div>
 			</div>
 			<button id="paste-make-puzzle" class="button">Make Puzzle</button>
 		</div>
-
-		<!-- Demo Puzzles mode -->
 		<div id="mode-demos" class="mode-panel">
-			<button class="button demo-btn" data-demo="simple">🟢 Simple — CSS Button</button>
-			<button class="button demo-btn" data-demo="medium">🟡 Medium — JS Counter</button>
-			<button class="button demo-btn" data-demo="hard">🔴 Hard — Card Component</button>
+			<button class="button demo-btn" data-demo="simple">🟢 Simple</button>
+			<button class="button demo-btn" data-demo="medium">🟡 Medium</button>
+			<button class="button demo-btn" data-demo="hard">🔴 Hard</button>
 		</div>
-	</div>
-
-	<!-- Scoring -->
-	<div id="score-bar">
-		<span id="score-display">Drop pieces into the editors below ↓</span>
-	</div>
-
-	<div id="flip-row">
-		<button id="piece-answer-swapper">FLIP</button>
-		<label>click FLIP to see the desired end result</label>
 	</div>
 
 	<div id="piece-holder-container">
