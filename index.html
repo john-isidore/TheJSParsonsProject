@@ -12,6 +12,7 @@
 </head>
 
 <body>
+	<!-- Row 1: toolbar -->
 	<div id="toolbar">
 		<h1>The JS Parsons Project</h1>
 		<div id="mode-tabs">
@@ -20,9 +21,10 @@
 			<button class="mode-tab" data-mode="demos">Demo Puzzles</button>
 		</div>
 		<button id="piece-answer-swapper">FLIP</button>
-		<div id="score-bar"><span id="score-display">Drop pieces into the editors below ↓</span></div>
+		<div id="score-bar"><span id="score-display">Pick a puzzle to start ↑</span></div>
 	</div>
 
+	<!-- Row 2: mode-specific controls -->
 	<div id="controls">
 		<div id="mode-codepen" class="mode-panel active">
 			<input type="text" id="codepen-url" placeholder="https://codepen.io/user/pen/abcXYZ">
@@ -30,9 +32,9 @@
 		</div>
 		<div id="mode-paste" class="mode-panel">
 			<div class="paste-areas">
-				<div><label>HTML</label><textarea id="paste-html" rows="4" placeholder="HTML..."></textarea></div>
-				<div><label>CSS</label><textarea id="paste-css" rows="4" placeholder="CSS..."></textarea></div>
-				<div><label>JS</label><textarea id="paste-js" rows="4" placeholder="JS..."></textarea></div>
+				<div><label>HTML</label><textarea id="paste-html" rows="3" placeholder="HTML..."></textarea></div>
+				<div><label>CSS</label><textarea id="paste-css" rows="3" placeholder="CSS..."></textarea></div>
+				<div><label>JS</label><textarea id="paste-js" rows="3" placeholder="JS..."></textarea></div>
 			</div>
 			<button id="paste-make-puzzle" class="button">Make Puzzle</button>
 		</div>
@@ -43,28 +45,34 @@
 		</div>
 	</div>
 
-	<div id="piece-holder-container">
-		<div id="piece-holder" class="cardboard cutout dropZone"></div>
-		<iframe id="box-cover"></iframe>
-	</div>
+	<!-- Row 3: main workspace -->
+	<div id="workspace">
+		<!-- Left: piece tray -->
+		<div id="piece-holder-container">
+			<div id="piece-holder" class="cardboard cutout dropZone"></div>
+			<iframe id="box-cover"></iframe>
+		</div>
 
-	<form id="editor-form">
-		<div>
-			<label for="html">html</label>
-			<div class="editor-input cardboard popout dropZone" id="html-editor"></div>
+		<!-- Right: editors + preview stacked -->
+		<div id="right-panel">
+			<div id="editor-form">
+				<div class="editor-col">
+					<label>html</label>
+					<div class="editor-input cardboard popout dropZone" id="html-editor"></div>
+				</div>
+				<div class="editor-col">
+					<label>css</label>
+					<div class="editor-input cardboard popout dropZone" id="css-editor"></div>
+				</div>
+				<div class="editor-col">
+					<label>js</label>
+					<div class="editor-input cardboard popout dropZone" id="js-editor"></div>
+				</div>
+			</div>
+			<div id="output-container">
+				<iframe id="editor-output" class="popout"></iframe>
+			</div>
 		</div>
-		<div>
-			<label for="css">css</label>
-			<div class="editor-input cardboard popout dropZone" id="css-editor"></div>
-		</div>
-		<div>
-			<label for="js">js</label>
-			<div class="editor-input cardboard popout dropZone" id="js-editor"></div>
-		</div>
-	</form>
-
-	<div id="output-container">
-		<iframe id="editor-output" class="popout"></iframe>
 	</div>
 </body>
 
