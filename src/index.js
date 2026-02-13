@@ -1,217 +1,351 @@
-let dnd = dragAndDrop();
-startApp();
+// ─── State ───
+const dnd = dragAndDrop();
+let originalPieces = { html: [], css: [], js: [] }; // for scoring
 
-/*
-* Bootstrap the app: 
-* here we tie in the starter event handlers
-* and prepare the dom for drag/drop interactions
-*/
-function startApp() {
-  //Creating a global... not happy about it
-  const loadPenButton = document.getElementById("load-pen-button");
-  loadPenButton.onclick = loadPenPieces;
-
-  // Handle toggling on/off the cheat iframe
-  document.getElementById("piece-answer-swapper").onclick = function() {
-    document.getElementById("box-cover").style.display !== "block"
-      ? (document.getElementById("box-cover").style.display = "block")
-      : (document.getElementById("box-cover").style.display = "none");
-  };
-
-  document.querySelectorAll(".dropZone").forEach(function(editor) {
-    editor.ondrop = dnd.dropOnZone;
-    editor.ondragover = dnd.dragOver;
-  });
+// ─── Demo Puzzles ───
+const DEMOS = {
+  simple: {
+    html: `<button class="fancy-btn">Click Me</button>`,
+    css: `.fancy-btn {
+  padding: 12px 24px;
+  font-size: 18px;
+  color: white;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.2s;
 }
-/*
-* Load the pen pieces from the codepen-url input text
-* This code will grab the .html .css and .js files
-* from codepen and convert them into puzzle pieces
-*/
-function loadPenPieces() {
-  //Clear existing changes
-  // document
-  //   .querySelectorAll(".editor-input")
-  //   .forEach(zone => (zone.innerHTML = ""));
-  document.getElementById("piece-holder").innerHTML = "";
-  // Notify user of loading
-  const loading = buildDraggable("loading...");
-  document.getElementById("piece-holder").appendChild(loading);
-
-  // Get codepen css,js, and html
-  const codepenURL =
-    document.querySelector("#codepen-url").value ||
-    "https://codepen.io/andcircus/pen/aYgxOy";
-  const html = get(codepenURL + ".html");
-  const css = get(codepenURL + ".css");
-  const js = get(codepenURL + ".js");
-
-  Promise.all([html, css, js]).then(function(responses) {
-    loading.remove();
-    shuffle(
-      responses
-        // Flatten the js, html, and css into a single array
-        // of text based on \n in each of the returned files
-        .reduce(function(arr, resp) {
-          return arr.concat(
-            resp.split("\n").filter(function(line) {
-              return line.trim() !== "";
-            })
-          );
-        }, [])
-        //build a draggable html element from each of these lines
-        .map(buildDraggable)
-      //lastly add these lines to the puzzle piece holder
-    ).map(a => document.getElementById("piece-holder").appendChild(a));
-
-    // Get the puzzle piece holder height
-    const pieceHolderSize = document.getElementById("piece-holder")
-      .scrollHeight;
-    // Update the src of the cheat iframe
-    document.getElementById("box-cover").src =
-      codepenURL.replace("/pen/", "/embed/") +
-      // Check if the height is greater than 800
-      // If so cap the height at 800 to prevent
-      // a pen you have to scroll to see
-      "/?height=" +
-      (pieceHolderSize < 800 ? pieceHolderSize - 15 : 800) +
-      "&default-tab=result";
-  });
+.fancy-btn:hover {
+  transform: scale(1.1);
+}`,
+    js: ``
+  },
+  medium: {
+    html: `<div id="counter-app">
+  <h2>Counter: <span id="count">0</span></h2>
+  <button onclick="increment()">+</button>
+  <button onclick="decrement()">−</button>
+</div>`,
+    css: `#counter-app {
+  text-align: center;
+  font-family: sans-serif;
+  margin-top: 20px;
 }
-
-// Fisher-Yates Shuffle
-// https://en.wikipedia.org/wiki/Fisher%E2%80%93Yates_shuffle#The_modern_algorithm
-// https://stackoverflow.com/questions/6274339/how-can-i-shuffle-an-array
-function shuffle(a) {
-  var j, x, i;
-  for (i = a.length - 1; i > 0; i--) {
-    j = Math.floor(Math.random() * (i + 1));
-    x = a[i];
-    a[i] = a[j];
-    a[j] = x;
+#counter-app button {
+  font-size: 24px;
+  padding: 8px 20px;
+  margin: 0 5px;
+  cursor: pointer;
+}`,
+    js: `let count = 0;
+function increment() {
+  count++;
+  document.getElementById('count').textContent = count;
+}
+function decrement() {
+  count--;
+  document.getElementById('count').textContent = count;
+}`
+  },
+  hard: {
+    html: `<div class="card">
+  <div class="card-img"></div>
+  <div class="card-body">
+    <h3 class="card-title">Awesome Card</h3>
+    <p class="card-text">This is a neat little component.</p>
+    <button class="card-btn" onclick="like(this)">♡ Like</button>
+  </div>
+</div>`,
+    css: `.card {
+  width: 280px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  font-family: sans-serif;
+  margin: 20px auto;
+}
+.card-img {
+  height: 140px;
+  background: linear-gradient(135deg, #f093fb, #f5576c);
+}
+.card-body {
+  padding: 16px;
+}
+.card-title {
+  margin: 0 0 8px;
+}
+.card-text {
+  color: #666;
+  font-size: 14px;
+}
+.card-btn {
+  margin-top: 12px;
+  padding: 8px 16px;
+  border: 2px solid #f5576c;
+  background: white;
+  color: #f5576c;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.card-btn.liked {
+  background: #f5576c;
+  color: white;
+}`,
+    js: `function like(btn) {
+  btn.classList.toggle('liked');
+  btn.textContent = btn.classList.contains('liked') ? '♥ Liked' : '♡ Like';
+}`
   }
-  return a;
+};
+
+// ─── Bootstrap ───
+document.addEventListener('DOMContentLoaded', () => {
+  // Mode tabs
+  document.querySelectorAll('.mode-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.mode-panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(`mode-${tab.dataset.mode}`).classList.add('active');
+    });
+  });
+
+  // CodePen load
+  document.getElementById('load-pen-button').addEventListener('click', loadFromCodePen);
+
+  // Paste mode
+  document.getElementById('paste-make-puzzle').addEventListener('click', loadFromPaste);
+
+  // Demo buttons
+  document.querySelectorAll('.demo-btn').forEach(btn => {
+    btn.addEventListener('click', () => loadDemo(btn.dataset.demo));
+  });
+
+  // FLIP button
+  document.getElementById('piece-answer-swapper').addEventListener('click', () => {
+    const cover = document.getElementById('box-cover');
+    cover.style.display = cover.style.display === 'block' ? 'none' : 'block';
+  });
+
+  // Drop zones
+  document.querySelectorAll('.dropZone').forEach(zone => {
+    zone.ondrop = dnd.dropOnZone;
+    zone.ondragover = dnd.dragOver;
+  });
+});
+
+// ─── Loading Functions ───
+
+const CORS_PROXY = 'https://api.allorigins.win/raw?url=';
+
+async function loadFromCodePen() {
+  const holder = document.getElementById('piece-holder');
+  holder.innerHTML = '';
+  const loading = buildDraggable('loading...', 'html');
+  holder.appendChild(loading);
+
+  const url = document.getElementById('codepen-url').value.trim() || 'https://codepen.io/andcircus/pen/aYgxOy';
+
+  try {
+    const [html, css, js] = await Promise.all([
+      fetchText(`${CORS_PROXY}${encodeURIComponent(url + '.html')}`),
+      fetchText(`${CORS_PROXY}${encodeURIComponent(url + '.css')}`),
+      fetchText(`${CORS_PROXY}${encodeURIComponent(url + '.js')}`)
+    ]);
+    buildPuzzle(html, css, js);
+
+    // Set up answer iframe
+    const pieceHolderSize = holder.scrollHeight;
+    const embedUrl = url.replace('/pen/', '/embed/') +
+      `/?height=${Math.min(pieceHolderSize - 15, 800)}&default-tab=result`;
+    document.getElementById('box-cover').src = embedUrl;
+  } catch (err) {
+    loading.dataset.pieceText = `Error: ${err.message}`;
+    loading.firstChild.textContent = `Error: ${err.message}. Try Paste Code mode instead.`;
+  }
 }
 
-/*
-*  Create a draggable HTMLElement out of text
-*/
-function buildDraggable(text) {
-  let draggable = document.createElement("pre");
-  draggable.draggable = true;
-  draggable.innerText = text;
-  draggable.className = "puzzle-piece";
-
-  draggable.addEventListener("dragstart", dnd.drag, false);
-  draggable.addEventListener("dragover", dnd.dragOver, false);
-  draggable.addEventListener("drop", dnd.dropOnPiece, false);
-
-  return draggable;
+function loadFromPaste() {
+  const html = document.getElementById('paste-html').value;
+  const css = document.getElementById('paste-css').value;
+  const js = document.getElementById('paste-js').value;
+  buildPuzzle(html, css, js);
+  // Set answer iframe to show the result directly
+  updateAnswerFrame(html, css, js);
 }
+
+function loadDemo(name) {
+  const demo = DEMOS[name];
+  if (!demo) return;
+  buildPuzzle(demo.html, demo.css, demo.js);
+  updateAnswerFrame(demo.html, demo.css, demo.js);
+}
+
+// ─── Puzzle Builder ───
+
+function buildPuzzle(html, css, js) {
+  const holder = document.getElementById('piece-holder');
+  holder.innerHTML = '';
+
+  // Clear editors
+  document.querySelectorAll('.editor-input').forEach(e => e.innerHTML = '');
+
+  // Store originals for scoring
+  originalPieces.html = splitLines(html);
+  originalPieces.css = splitLines(css);
+  originalPieces.js = splitLines(js);
+
+  // Build tagged pieces
+  const pieces = [
+    ...splitLines(html).map(line => buildDraggable(line, 'html')),
+    ...splitLines(css).map(line => buildDraggable(line, 'css')),
+    ...splitLines(js).map(line => buildDraggable(line, 'js'))
+  ];
+
+  shuffle(pieces).forEach(p => holder.appendChild(p));
+  updateScore();
+}
+
+function splitLines(text) {
+  return text.split('\n').filter(line => line.trim() !== '');
+}
+
+// ─── Draggable Builder ───
+
+function buildDraggable(text, type) {
+  const el = document.createElement('pre');
+  el.draggable = true;
+  el.className = `puzzle-piece type-${type}`;
+  el.dataset.pieceType = type;
+  el.dataset.pieceText = text;
+
+  // Text node first, then badge
+  el.appendChild(document.createTextNode(text));
+
+  // Type badge
+  const badge = document.createElement('span');
+  badge.className = 'type-badge';
+  badge.textContent = type.toUpperCase();
+  el.appendChild(badge);
+
+  el.addEventListener('dragstart', dnd.drag, false);
+  el.addEventListener('dragover', dnd.dragOver, false);
+  el.addEventListener('drop', dnd.dropOnPiece, false);
+
+  return el;
+}
+
+// ─── Drag & Drop ───
 
 function dragAndDrop() {
-  var dragSrcEl = null;
+  let dragSrcEl = null;
   return {
-    drag: function handleDragStart(e) {
-      console.log("dragStart");
+    drag(e) {
       dragSrcEl = this;
-      e.dataTransfer.effectAllowed = "move";
-      e.dataTransfer.setData("text/html", this.innerHTML);
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/html', this.innerHTML);
     },
-    dropOnPiece: function handleDrop(e) {
-      if (e.stopPropagation) {
-        e.stopPropagation(); // Stops some browsers from redirecting.
-      }
-      if (dragSrcEl != this) {
-        // Set the source column's HTML to the HTML of the column we dropped on.
+    dropOnPiece(e) {
+      e.stopPropagation?.();
+      if (dragSrcEl !== this) {
         this.parentNode.insertBefore(dragSrcEl, this);
         updateResultsFrame();
+        updateScore();
       }
     },
-    dropOnZone: function handleDrop(e) {
-      if (e.stopPropagation) {
-        e.stopPropagation(); // Stops some browsers from redirecting.
-      }
-      if (dragSrcEl != this) {
-        // Set the source column's HTML to the HTML of the column we dropped on.
-        //dragSrcEl.innerHTML = this.innerHTML;
+    dropOnZone(e) {
+      e.stopPropagation?.();
+      if (dragSrcEl !== this) {
         this.append(dragSrcEl);
         updateResultsFrame();
+        updateScore();
       }
     },
-    dragOver: function handleDragOver(e) {
-      if (e.preventDefault) {
-        e.preventDefault(); // Necessary. Allows us to drop.
-      }
-      e.dataTransfer.dropEffect = "move"; // Shows "move" visualization icon
+    dragOver(e) {
+      e.preventDefault?.();
+      e.dataTransfer.dropEffect = 'move';
       return false;
     }
   };
 }
-/*
-* Specifically update the output of the three editors
-*/
+
+// ─── Frame Updates ───
+
 function updateResultsFrame() {
-  //Get value from all the puzzle pieces in an editor
-  function getValueFromEditor(editorId) {
-    return Array.from(
-      document.getElementById(editorId).querySelectorAll(".puzzle-piece")
-    )
-      .map(piece => piece.innerText)
-      .join("");
-  }
-  let html = getValueFromEditor("html-editor");
-  let css = getValueFromEditor("css-editor");
-  let js = getValueFromEditor("js-editor");
-  updateFrame({
-    iframe: document.getElementById("editor-output"),
-    css: css,
-    html: html,
-    js: js
-  });
-}
-/*
-* Update an iframe HTMLElement with the provided css, html, and js
-*/
-function updateFrame({ iframe, css, html, js }) {
-  const resultsFrameDoc = iframe.contentDocument;
-  resultsFrameDoc.open();
-  resultsFrameDoc.write(
-    `
-      <!doctype html>
-      <html> 
-        <head> 
-          <meta charset="utf-8"> 
-          <title>Guess</title> 
-          <style>${css}</style>
-        </head> 
-        <body> 
-          ${html}
-          <script>${js}</script>
-        </body> 
-      </html>
-    `
-  );
-  resultsFrameDoc.close();
+  const getVal = id => Array.from(
+    document.getElementById(id).querySelectorAll('.puzzle-piece')
+  ).map(p => p.dataset.pieceText).join('\n');
+
+  const html = getVal('html-editor');
+  const css = getVal('css-editor');
+  const js = getVal('js-editor');
+  writeFrame(document.getElementById('editor-output'), html, css, js);
 }
 
-/*
-* Old school xhr get
-*/
-function get(url) {
-  return new Promise(function(resolve, reject) {
-    var xhr = new XMLHttpRequest();
-    xhr.open("GET", url);
-    xhr.onload = function() {
-      if (xhr.status == 200) {
-        resolve(xhr.response);
-      } else {
-        resolve(xhr.statusText);
-      }
-    };
-    xhr.onerror = function(response) {
-      resolve("Network Error");
-    };
-    xhr.send();
-  });
+function updateAnswerFrame(html, css, js) {
+  const cover = document.getElementById('box-cover');
+  cover.removeAttribute('src');
+  writeFrame(cover, html, css, js);
+}
+
+function writeFrame(iframe, html, css, js) {
+  const doc = iframe.contentDocument;
+  doc.open();
+  doc.write(`<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body>${html}<script>${js}<\/script></body></html>`);
+  doc.close();
+}
+
+// ─── Scoring ───
+
+function updateScore() {
+  const getLines = id => Array.from(
+    document.getElementById(id).querySelectorAll('.puzzle-piece')
+  ).map(p => p.dataset.pieceText);
+
+  const htmlLines = getLines('html-editor');
+  const cssLines = getLines('css-editor');
+  const jsLines = getLines('js-editor');
+
+  const totalOriginal = originalPieces.html.length + originalPieces.css.length + originalPieces.js.length;
+  if (totalOriginal === 0) return;
+
+  let correct = 0;
+  const check = (placed, original) => {
+    for (let i = 0; i < original.length; i++) {
+      if (placed[i] === original[i]) correct++;
+    }
+  };
+  check(htmlLines, originalPieces.html);
+  check(cssLines, originalPieces.css);
+  check(jsLines, originalPieces.js);
+
+  const pct = Math.round((correct / totalOriginal) * 100);
+  const display = document.getElementById('score-display');
+  const bar = document.getElementById('score-bar');
+
+  if (pct === 100) {
+    display.textContent = '✓ Correct! All pieces in the right place!';
+    bar.classList.add('correct');
+  } else {
+    display.textContent = `${pct}% correct (${correct}/${totalOriginal} lines matched)`;
+    bar.classList.remove('correct');
+  }
+}
+
+// ─── Utilities ───
+
+async function fetchText(url) {
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+  return resp.text();
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
 }

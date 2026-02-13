@@ -1,16 +1,12 @@
 {
   "name": "the-js-parsons-project",
-  "version": "1.0.0",
-  "description":
-    "Creating javascript parsons problems from existing codepens. Kind of like making codepens into jigsaw puzzles. ",
+  "version": "2.0.0",
+  "description": "Creating javascript parsons problems from existing codepens. Kind of like making codepens into jigsaw puzzles.",
   "main": "index.html",
   "scripts": {
-    "start": "parcel index.html --open",
-    "build": "parcel build index.html"
+    "start": "python3 -m http.server 8877 --bind 127.0.0.1"
   },
   "dependencies": {},
-  "devDependencies": {
-    "parcel-bundler": "^1.6.1"
-  },
+  "devDependencies": {},
   "keywords": []
 }

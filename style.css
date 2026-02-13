@@ -11,12 +11,118 @@ html {
 }
 body {
   background-color: #337edb;
-  background-image: url("https://www.transparenttextures.com/patterns/cardboard.png");
-  /* This is mostly intended for prototyping; please download the pattern and re-host for production environments. Thank you! */
+  /* Inline cardboard-like texture pattern */
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(139, 119, 101, 0.06) 2px,
+      rgba(139, 119, 101, 0.06) 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 3px,
+      rgba(139, 119, 101, 0.04) 3px,
+      rgba(139, 119, 101, 0.04) 6px
+    );
+  padding: 10px 20px;
 }
 h1 {
   margin-bottom: 5px;
+  color: #fff;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
 }
+
+/* Mode tabs */
+#mode-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.mode-tab {
+  padding: 6px 16px;
+  font-size: 18px;
+  opacity: 0.6;
+}
+.mode-tab.active {
+  opacity: 1;
+  box-shadow: 0 0 0.5em #555;
+}
+.mode-panel {
+  display: none;
+  margin-bottom: 12px;
+  font-size: 20px;
+}
+.mode-panel.active {
+  display: block;
+}
+
+/* Paste mode */
+.paste-areas {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.paste-areas > div {
+  flex: 1;
+  min-width: 200px;
+}
+.paste-areas textarea {
+  width: 100%;
+  font-family: monospace;
+  font-size: 14px;
+  border-radius: 6px;
+  padding: 6px;
+  border: 2px solid #41403e;
+}
+.paste-areas label {
+  font-size: 18px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  display: block;
+}
+
+/* Demo buttons */
+.demo-btn {
+  margin-right: 8px;
+  margin-bottom: 6px;
+  padding: 8px 16px;
+  font-size: 18px;
+}
+
+/* Score bar */
+#score-bar {
+  margin: 10px 0;
+  padding: 8px 14px;
+  background: rgba(0,0,0,0.3);
+  border-radius: 8px;
+  color: #fff;
+  font-size: 22px;
+  display: inline-block;
+}
+#score-bar.correct {
+  background: rgba(34, 139, 34, 0.7);
+}
+
+#flip-row {
+  margin-bottom: 8px;
+}
+#flip-row label {
+  font-size: 16px;
+  margin-left: 8px;
+  color: #eee;
+}
+
+#codepen-url {
+  height: 100%;
+  width: 300px;
+  font-size: 16px;
+  padding: 4px 8px;
+}
+
 #box-cover {
   position: absolute;
   top: 0;
@@ -27,11 +133,6 @@ h1 {
   background-color: white;
   z-index: 2;
 }
-#box-cover iframe {
-  height: 100% !important;
-  background-color: #3d3d3e;
-}
-
 #piece-answer-swapper {
   z-index: 2;
 }
@@ -42,39 +143,22 @@ h1 {
 #piece-holder {
   display: flex;
   flex-wrap: wrap;
-  min-height: 200px;
+  min-height: 120px;
   border: 2px solid white;
   background-color: white;
   padding: 10px;
 }
-#codepen-load-form {
-  font-size: 24px;
-  margin-bottom: 12px;
-}
-#codepen-load-form * {
-  display: inline;
-}
-#codepen-load-form .button {
-  cursor: pointer;
-}
-#codepen-load-form input {
-  height: 100%;
-  width: 300px;
-}
 #editor-form {
   margin: 10px 0px;
-  display: flex;
-  justify-content: space-around;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
   max-width: 100%;
 }
 @media (max-width: 700px) {
   #editor-form {
-    display: block;
+    grid-template-columns: 1fr;
   }
-}
-#editor-form div {
-  flex-basis: 30%;
 }
 #editor-form label {
   color: black;
@@ -95,11 +179,24 @@ h1 {
 }
 
 .cardboard {
-  background-image: url("https://www.transparenttextures.com/patterns/cardboard.png");
+  /* Inline cardboard texture */
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(139, 119, 101, 0.08) 2px,
+      rgba(139, 119, 101, 0.08) 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 3px,
+      rgba(139, 119, 101, 0.05) 3px,
+      rgba(139, 119, 101, 0.05) 6px
+    );
 }
 .cutout {
-  box-shadow: inset 2px 2px 5px rgba(154, 147, 140, 0.5),
-    1px 1px 5px rgba(255, 255, 255, 1);
   -webkit-box-shadow: 7px 7px 7px 0 rgba(0, 0, 0, 0.5) inset;
   box-shadow: 7px 7px 7px 0 rgba(0, 0, 0, 0.5) inset;
 }
@@ -121,50 +218,77 @@ h1 {
   padding: 5px;
 }
 
-.tv {
-  position: absolute;
-  background-color: transparent;
-  border-radius: 2rem;
-  border: 1rem solid;
-  border-bottom-color: #121212;
-  border-left-color: #080808;
-  border-right-color: #080808;
-  border-top-color: #020202;
-  box-shadow: inset 0 0 8rem black, inset 0 0 3rem black;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
 .puzzle-piece {
   margin-left: 5px;
+  margin-top: 3px;
+  margin-bottom: 3px;
   align-self: center;
   background: transparent;
   transition: all 0.5s ease;
   color: #41403e;
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   letter-spacing: 1px;
   outline: none;
   border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
   border: solid 2px #41403e;
   background-color: white;
   box-shadow: 2px 8px 4px -6px hsla(0, 0%, 0%, 0.3);
+  position: relative;
+  padding: 4px 10px 4px 50px;
+  white-space: pre;
 }
 .puzzle-piece:hover {
   box-shadow: 20px 38px 34px -26px hsla(0, 0%, 0%, 0.2);
-  transform: scale(1.2);
+  transform: scale(1.1);
   z-index: 2;
   cursor: move;
 }
 
+/* Type badges & color coding */
+.puzzle-piece .type-badge {
+  position: absolute;
+  left: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.65rem;
+  font-weight: bold;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #fff;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-family: monospace;
+}
+.puzzle-piece.type-html {
+  border-color: #8B4513;
+  border-width: 3px;
+}
+.puzzle-piece.type-html .type-badge {
+  background: #8B4513;
+}
+.puzzle-piece.type-css {
+  border-color: #B8860B;
+  border-width: 3px;
+}
+.puzzle-piece.type-css .type-badge {
+  background: #B8860B;
+}
+.puzzle-piece.type-js {
+  border-color: #7B2D8B;
+  border-width: 3px;
+}
+.puzzle-piece.type-js .type-badge {
+  background: #7B2D8B;
+}
+
 #js-editor {
-  background-color: purple;
+  background-color: #9b59b6;
 }
 #html-editor {
-  background-color: brown;
+  background-color: #8B4513;
 }
 #css-editor {
-  background-color: yellow;
+  background-color: #DAA520;
 }
 
 button {
@@ -173,25 +297,28 @@ button {
   border: none;
   position: relative;
   transition: all 0.2s ease-out;
-  -webkit-transition: all 0.2s ease-out;
   box-shadow: 0 0 0.25em #333;
   cursor: pointer;
   outline: none;
   letter-spacing: 2px;
   text-transform: uppercase;
   font-family: "Patrick Hand SC", cursive;
+  padding: 6px 14px;
+  font-size: 16px;
 }
 button:active {
-  -webkit-transform: scale(1.2, 0.8);
   transform: scale(1.2, 0.8);
 }
+button:hover {
+  opacity: 0.85;
+}
+
 /* Prevent the text contents of draggable elements from being selectable. */
 [draggable] {
   -moz-user-select: none;
   -khtml-user-select: none;
   -webkit-user-select: none;
   user-select: none;
-  /* Required to make elements draggable in old WebKit */
   -khtml-user-drag: element;
   -webkit-user-drag: element;
 }
