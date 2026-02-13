@@ -233,7 +233,7 @@ h1 {
   border: solid 2px #41403e;
   box-shadow: 2px 6px 4px -6px hsla(0,0%,0%,0.3);
   position: relative;
-  padding: 2px 8px 2px 42px;
+  padding: 2px 8px;
   white-space: pre;
   flex-shrink: 0;
 }
@@ -255,27 +255,7 @@ h1 {
   margin-bottom: 0;
 }
 
-/* Type badges & colors */
-.puzzle-piece .type-badge {
-  position: absolute;
-  left: 3px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 0.55rem;
-  font-weight: bold;
-  padding: 1px 5px;
-  border-radius: 3px;
-  color: #fff;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  font-family: monospace;
-}
-.puzzle-piece.type-html { border-color: #8B4513; border-width: 2px; }
-.puzzle-piece.type-html .type-badge { background: #8B4513; }
-.puzzle-piece.type-css { border-color: #B8860B; border-width: 2px; }
-.puzzle-piece.type-css .type-badge { background: #B8860B; }
-.puzzle-piece.type-js { border-color: #7B2D8B; border-width: 2px; }
-.puzzle-piece.type-js .type-badge { background: #7B2D8B; }
+/* (type badges removed — figuring out the zone is part of the puzzle) */
 
 /* Editor zone colors */
 #html-editor { background-color: #8B4513; }
