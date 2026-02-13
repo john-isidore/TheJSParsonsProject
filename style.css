@@ -246,6 +246,17 @@ h1 {
 .puzzle-piece.dragging {
   opacity: 0.3;
 }
+.puzzle-piece.selected {
+  outline: 3px solid #00e5ff;
+  outline-offset: 1px;
+  box-shadow: 0 0 12px rgba(0,229,255,0.5);
+  transform: scale(1.05);
+  z-index: 3;
+}
+.dropZone.zone-ready {
+  outline: 2px dashed #00e5ff;
+  outline-offset: -2px;
+}
 .puzzle-piece.drop-before {
   border-top: 3px solid #00e5ff;
   margin-top: 0;
@@ -294,11 +305,36 @@ button:hover { opacity: 0.85; }
 
 /* ── Responsive: stack on narrow screens ── */
 @media (max-width: 800px) {
+  body {
+    height: auto;
+    overflow: auto;
+  }
   #workspace {
     grid-template-columns: 1fr;
-    grid-template-rows: 1fr 1fr;
+    grid-template-rows: auto;
+    overflow: visible;
   }
-  #editor-form {
-    grid-template-columns: 1fr;
+  #left-panel {
+    grid-template-rows: auto auto auto;
   }
+  .editor-input {
+    min-height: 80px !important;
+  }
+  #piece-holder {
+    height: auto;
+    min-height: 100px;
+    max-height: 40vh;
+  }
+  #output-container {
+    min-height: 200px;
+  }
+  #right-panel {
+    grid-template-rows: auto auto;
+  }
+  .puzzle-piece {
+    font-size: 0.9rem;
+    padding: 2px 6px;
+  }
+  h1 { font-size: 16px; }
+  .mode-tab, .demo-btn, button { font-size: 12px; padding: 3px 8px; }
 }

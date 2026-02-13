@@ -129,10 +129,20 @@ document.addEventListener('DOMContentLoaded', () => {
     cover.style.display = cover.style.display === 'block' ? 'none' : 'block';
   });
 
-  // Drop zones
+  // Drop zones (drag + tap)
   document.querySelectorAll('.dropZone').forEach(zone => {
     zone.ondrop = dnd.dropOnZone;
     zone.ondragover = dnd.dragOver;
+    zone.addEventListener('click', (e) => handleZoneTap(zone, e));
+  });
+
+  // Click anywhere else to deselect
+  document.addEventListener('click', () => {
+    if (selectedPiece) {
+      selectedPiece.classList.remove('selected');
+      selectedPiece = null;
+      clearZoneHighlights();
+    }
   });
 });
 
@@ -231,7 +241,75 @@ function buildDraggable(text, type) {
     document.querySelectorAll('.drop-before, .drop-after').forEach(e => e.classList.remove('drop-before', 'drop-after'));
   }, false);
 
+  // Tap to select (works on both touch and mouse)
+  el.addEventListener('click', (e) => {
+    e.stopPropagation();
+    tapSelect(el);
+  });
+
   return el;
+}
+
+// ─── Tap to Select / Place ───
+
+let selectedPiece = null;
+
+function tapSelect(piece) {
+  if (selectedPiece === piece) {
+    // Deselect
+    piece.classList.remove('selected');
+    selectedPiece = null;
+    clearZoneHighlights();
+    return;
+  }
+  // If we already have a selected piece, and we tap another piece in an editor,
+  // insert before that piece
+  if (selectedPiece && piece.parentNode !== document.getElementById('piece-holder')) {
+    piece.parentNode.insertBefore(selectedPiece, piece);
+    selectedPiece.classList.remove('selected');
+    selectedPiece = null;
+    clearZoneHighlights();
+    updateResultsFrame();
+    updateScore(); autoIndentEditors();
+    return;
+  }
+  // Select this piece
+  if (selectedPiece) selectedPiece.classList.remove('selected');
+  selectedPiece = piece;
+  piece.classList.add('selected');
+  highlightZones();
+}
+
+function highlightZones() {
+  document.querySelectorAll('.dropZone').forEach(z => z.classList.add('zone-ready'));
+}
+
+function clearZoneHighlights() {
+  document.querySelectorAll('.zone-ready').forEach(z => z.classList.remove('zone-ready'));
+}
+
+function handleZoneTap(zone, e) {
+  if (!selectedPiece) return;
+  e.stopPropagation();
+
+  // Find insert position based on click Y
+  const pieces = Array.from(zone.querySelectorAll('.puzzle-piece'));
+  let inserted = false;
+  for (const piece of pieces) {
+    const rect = piece.getBoundingClientRect();
+    if (e.clientY < rect.top + rect.height / 2) {
+      zone.insertBefore(selectedPiece, piece);
+      inserted = true;
+      break;
+    }
+  }
+  if (!inserted) zone.append(selectedPiece);
+
+  selectedPiece.classList.remove('selected');
+  selectedPiece = null;
+  clearZoneHighlights();
+  updateResultsFrame();
+  updateScore(); autoIndentEditors();
 }
 
 // ─── Drag & Drop ───
