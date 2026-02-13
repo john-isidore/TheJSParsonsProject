@@ -217,18 +217,11 @@ function splitLines(text) {
 function buildDraggable(text, type) {
   const el = document.createElement('pre');
   el.draggable = true;
-  el.className = `puzzle-piece type-${type}`;
+  el.className = 'puzzle-piece';
   el.dataset.pieceType = type;
   el.dataset.pieceText = text;
 
-  // Text node first, then badge
   el.appendChild(document.createTextNode(text));
-
-  // Type badge
-  const badge = document.createElement('span');
-  badge.className = 'type-badge';
-  badge.textContent = type.toUpperCase();
-  el.appendChild(badge);
 
   el.addEventListener('dragstart', dnd.drag, false);
   el.addEventListener('dragover', dnd.dragOver, false);
