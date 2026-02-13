@@ -136,6 +136,19 @@ document.addEventListener('DOMContentLoaded', () => {
     zone.addEventListener('click', (e) => handleZoneTap(zone, e));
   });
 
+  // Accordion: tap editor label to expand/collapse on mobile
+  document.querySelectorAll('.editor-col label').forEach(label => {
+    label.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const col = label.parentElement;
+      const wasOpen = col.classList.contains('open');
+      // Close all
+      document.querySelectorAll('.editor-col').forEach(c => c.classList.remove('open'));
+      // Toggle
+      if (!wasOpen) col.classList.add('open');
+    });
+  });
+
   // Mobile view tabs (Build / Preview)
   document.querySelectorAll('.view-tab').forEach(tab => {
     tab.addEventListener('click', () => {
@@ -236,7 +249,7 @@ function buildPuzzle(html, css, js) {
   ];
 
   shuffle(pieces).forEach(p => holder.appendChild(p));
-  updateScore(); autoIndentEditors();
+  updateScore(); autoIndentEditors(); updateEditorCounts();
 }
 
 function splitLines(text) {
@@ -291,7 +304,7 @@ function tapSelect(piece) {
     selectedPiece = null;
     clearZoneHighlights();
     updateResultsFrame();
-    updateScore(); autoIndentEditors();
+    updateScore(); autoIndentEditors(); updateEditorCounts();
     return;
   }
   // Select this piece
@@ -330,7 +343,14 @@ function handleZoneTap(zone, e) {
   selectedPiece = null;
   clearZoneHighlights();
   updateResultsFrame();
-  updateScore(); autoIndentEditors();
+  updateScore(); autoIndentEditors(); updateEditorCounts();
+
+  // Auto-collapse on mobile after placing
+  if (window.matchMedia('(max-width: 800px)').matches) {
+    setTimeout(() => {
+      document.querySelectorAll('.editor-col').forEach(c => c.classList.remove('open'));
+    }, 400);
+  }
 }
 
 // ─── Drag & Drop ───
@@ -369,7 +389,7 @@ function dragAndDrop() {
         this.parentNode.insertBefore(dragSrcEl, this);
         dragSrcEl.classList.remove('dragging');
         updateResultsFrame();
-        updateScore(); autoIndentEditors();
+        updateScore(); autoIndentEditors(); updateEditorCounts();
       }
     },
     dropOnZone(e) {
@@ -384,7 +404,7 @@ function dragAndDrop() {
       }
       dragSrcEl.classList.remove('dragging');
       updateResultsFrame();
-      updateScore(); autoIndentEditors();
+      updateScore(); autoIndentEditors(); updateEditorCounts();
     },
     dragOver(e) {
       e.preventDefault?.();
@@ -408,6 +428,14 @@ function dragAndDrop() {
 }
 
 // ─── Auto-Indent ───
+
+function updateEditorCounts() {
+  ['html-editor', 'css-editor', 'js-editor'].forEach(id => {
+    const count = document.getElementById(id).querySelectorAll('.puzzle-piece').length;
+    const label = document.getElementById(id).parentElement.querySelector('label');
+    if (label) label.dataset.count = count || '';
+  });
+}
 
 function autoIndentEditors() {
   ['html-editor', 'css-editor', 'js-editor'].forEach(id => {

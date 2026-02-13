@@ -342,8 +342,50 @@ button:hover { opacity: 0.85; }
     overflow-x: hidden;
   }
   #left-panel {
-    grid-template-rows: auto auto auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
     overflow: visible;
+  }
+  .editor-col {
+    overflow: hidden;
+  }
+  .editor-col .editor-input {
+    display: none !important;
+  }
+  .editor-col.open .editor-input {
+    display: flex !important;
+    min-height: 120px;
+    max-height: 40vh;
+    overflow-y: auto;
+  }
+  .editor-col label {
+    cursor: pointer;
+    padding: 6px 10px;
+    background: rgba(0,0,0,0.15);
+    border-radius: 4px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .editor-col label::after {
+    content: '▸';
+    margin-left: auto;
+    transition: transform 0.2s;
+  }
+  .editor-col.open label::after {
+    transform: rotate(90deg);
+  }
+  /* Show piece count badge on collapsed editors */
+  .editor-col label::before {
+    content: attr(data-count);
+    font-size: 11px;
+    background: rgba(255,255,255,0.3);
+    border-radius: 10px;
+    padding: 0 6px;
+    min-width: 18px;
+    text-align: center;
   }
   #right-panel {
     grid-template-rows: 1fr;
