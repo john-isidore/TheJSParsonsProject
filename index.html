@@ -20,7 +20,6 @@
 			<button class="mode-tab" data-mode="paste">Paste Code</button>
 			<button class="mode-tab" data-mode="demos">Demo Puzzles</button>
 		</div>
-		<button id="piece-answer-swapper">FLIP</button>
 		<div id="score-bar"><span id="score-display">Pick a puzzle to start ↑</span></div>
 	</div>
 
@@ -50,7 +49,6 @@
 		<!-- Left: piece tray -->
 		<div id="piece-holder-container">
 			<div id="piece-holder" class="cardboard cutout dropZone"></div>
-			<iframe id="box-cover"></iframe>
 		</div>
 
 		<!-- Right: editors + preview stacked -->
@@ -70,7 +68,9 @@
 				</div>
 			</div>
 			<div id="output-container">
+				<button id="piece-answer-swapper">FLIP</button>
 				<iframe id="editor-output" class="popout"></iframe>
+				<iframe id="box-cover"></iframe>
 			</div>
 		</div>
 	</div>

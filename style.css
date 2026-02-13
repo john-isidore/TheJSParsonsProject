@@ -130,15 +130,7 @@ h1 {
   background-color: white;
   padding: 6px;
 }
-#box-cover {
-  position: absolute;
-  top: 0; left: 0;
-  height: 100% !important;
-  width: 100%;
-  display: none;
-  background-color: white;
-  z-index: 2;
-}
+/* box-cover moved to #output-container */
 
 /* Right: editors + preview */
 #right-panel {
@@ -181,6 +173,7 @@ h1 {
   margin: -1px auto -1px 0;
 }
 #output-container {
+  position: relative;
   min-height: 0;
   overflow: hidden;
 }
@@ -190,6 +183,27 @@ h1 {
   height: 100%;
   padding: 4px;
   border: none;
+}
+#output-container #box-cover {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  display: none;
+  background-color: white;
+  z-index: 2;
+  border: none;
+}
+#piece-answer-swapper {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 3;
+  font-size: 12px;
+  padding: 3px 10px;
+  opacity: 0.8;
+}
+#piece-answer-swapper:hover {
+  opacity: 1;
 }
 
 /* ── Shared textures ── */
