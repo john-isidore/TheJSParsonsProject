@@ -106,7 +106,7 @@ h1 {
 /* ── Row 3: Workspace (piece tray left, editors+preview right) ── */
 #workspace {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 2fr 3fr;
   gap: 6px;
   padding: 4px 10px 10px;
   min-height: 0; /* critical for grid children to shrink */
