@@ -226,6 +226,10 @@ function buildDraggable(text, type) {
   el.addEventListener('dragstart', dnd.drag, false);
   el.addEventListener('dragover', dnd.dragOver, false);
   el.addEventListener('drop', dnd.dropOnPiece, false);
+  el.addEventListener('dragend', () => {
+    el.classList.remove('dragging');
+    document.querySelectorAll('.drop-before, .drop-after').forEach(e => e.classList.remove('drop-before', 'drop-after'));
+  }, false);
 
   return el;
 }
@@ -234,31 +238,71 @@ function buildDraggable(text, type) {
 
 function dragAndDrop() {
   let dragSrcEl = null;
+
+  function clearIndicators() {
+    document.querySelectorAll('.drop-before, .drop-after').forEach(el => {
+      el.classList.remove('drop-before', 'drop-after');
+    });
+  }
+
+  // Find the closest piece in a zone to the cursor Y, and whether to insert before or after
+  function findInsertPoint(zone, y) {
+    const pieces = Array.from(zone.querySelectorAll('.puzzle-piece'));
+    for (const piece of pieces) {
+      const rect = piece.getBoundingClientRect();
+      const mid = rect.top + rect.height / 2;
+      if (y < mid) return { ref: piece, position: 'before' };
+    }
+    return { ref: null, position: 'after' }; // append
+  }
+
   return {
     drag(e) {
       dragSrcEl = this;
       e.dataTransfer.effectAllowed = 'move';
       e.dataTransfer.setData('text/html', this.innerHTML);
+      this.classList.add('dragging');
     },
     dropOnPiece(e) {
       e.stopPropagation?.();
-      if (dragSrcEl !== this) {
+      clearIndicators();
+      if (dragSrcEl && dragSrcEl !== this) {
         this.parentNode.insertBefore(dragSrcEl, this);
+        dragSrcEl.classList.remove('dragging');
         updateResultsFrame();
         updateScore();
       }
     },
     dropOnZone(e) {
       e.stopPropagation?.();
-      if (dragSrcEl !== this) {
+      clearIndicators();
+      if (!dragSrcEl || dragSrcEl === this) return;
+      const { ref } = findInsertPoint(this, e.clientY);
+      if (ref) {
+        this.insertBefore(dragSrcEl, ref);
+      } else {
         this.append(dragSrcEl);
-        updateResultsFrame();
-        updateScore();
       }
+      dragSrcEl.classList.remove('dragging');
+      updateResultsFrame();
+      updateScore();
     },
     dragOver(e) {
       e.preventDefault?.();
       e.dataTransfer.dropEffect = 'move';
+      clearIndicators();
+      // Show insert indicator on zones with pieces
+      const zone = e.currentTarget;
+      if (zone.classList.contains('dropZone')) {
+        const { ref, position } = findInsertPoint(zone, e.clientY);
+        if (ref) {
+          ref.classList.add('drop-before');
+        } else {
+          // Indicate append at end — highlight last piece
+          const pieces = zone.querySelectorAll('.puzzle-piece');
+          if (pieces.length) pieces[pieces.length - 1].classList.add('drop-after');
+        }
+      }
       return false;
     }
   };

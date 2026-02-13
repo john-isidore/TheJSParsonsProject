@@ -243,6 +243,17 @@ h1 {
   z-index: 2;
   cursor: move;
 }
+.puzzle-piece.dragging {
+  opacity: 0.3;
+}
+.puzzle-piece.drop-before {
+  border-top: 3px solid #00e5ff;
+  margin-top: 0;
+}
+.puzzle-piece.drop-after {
+  border-bottom: 3px solid #00e5ff;
+  margin-bottom: 0;
+}
 
 /* Type badges & colors */
 .puzzle-piece .type-badge {
