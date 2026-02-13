@@ -196,7 +196,7 @@ h1 {
 #piece-answer-swapper {
   position: absolute;
   top: 6px;
-  right: 6px;
+  left: 6px;
   z-index: 3;
   font-size: 12px;
   padding: 3px 10px;
