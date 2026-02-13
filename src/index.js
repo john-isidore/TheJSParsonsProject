@@ -205,11 +205,11 @@ function buildPuzzle(html, css, js) {
   ];
 
   shuffle(pieces).forEach(p => holder.appendChild(p));
-  updateScore();
+  updateScore(); autoIndentEditors();
 }
 
 function splitLines(text) {
-  return text.split('\n').filter(line => line.trim() !== '');
+  return text.split('\n').filter(line => line.trim() !== '').map(line => line.trim());
 }
 
 // ─── Draggable Builder ───
@@ -270,7 +270,7 @@ function dragAndDrop() {
         this.parentNode.insertBefore(dragSrcEl, this);
         dragSrcEl.classList.remove('dragging');
         updateResultsFrame();
-        updateScore();
+        updateScore(); autoIndentEditors();
       }
     },
     dropOnZone(e) {
@@ -285,7 +285,7 @@ function dragAndDrop() {
       }
       dragSrcEl.classList.remove('dragging');
       updateResultsFrame();
-      updateScore();
+      updateScore(); autoIndentEditors();
     },
     dragOver(e) {
       e.preventDefault?.();
@@ -306,6 +306,25 @@ function dragAndDrop() {
       return false;
     }
   };
+}
+
+// ─── Auto-Indent ───
+
+function autoIndentEditors() {
+  ['html-editor', 'css-editor', 'js-editor'].forEach(id => {
+    const pieces = Array.from(document.getElementById(id).querySelectorAll('.puzzle-piece'));
+    let depth = 0;
+    pieces.forEach(piece => {
+      const text = piece.dataset.pieceText;
+      // Closing brace/tag reduces depth before rendering this line
+      const closes = (text.match(/^\s*\}/) || text.match(/^\s*<\//)) ? 1 : 0;
+      depth = Math.max(0, depth - closes);
+      piece.style.marginLeft = (depth * 20) + 'px';
+      // Opening brace increases depth for next line
+      const opens = (text.match(/\{\s*$/) ? 1 : 0);
+      depth += opens;
+    });
+  });
 }
 
 // ─── Frame Updates ───
